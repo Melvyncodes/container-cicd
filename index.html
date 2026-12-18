@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Freight Check</title><link rel="stylesheet" href="./style.css"></head>
+<body><main><header><h1>Freight Check</h1><p>Follow a container image from source checks to a downloadable archive.</p></header>
+<div class="board"><section><h2>Dispatch scenario</h2><label for="case">Sample push to main</label>
+<select id="case"><option value="clean">Healthy release</option><option value="test">Broken unit test</option><option value="smoke">Missing site file</option></select>
+<p>Change the scenario to see which stages run. These are simulated outcomes.</p></section>
+<section aria-live="polite"><h2>Inspection record</h2><ol id="record"></ol><p id="receipt"></p></section></div>
+<footer><a href="https://github.com/Melvyncodes/container-cicd/actions/workflows/deliver.yml">View actual delivery runs ↗</a></footer></main><script type="module" src="./app.mjs"></script></body></html>

@@ -1,0 +1,35 @@
+name: Deliver checked image
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test gate model
+        run: node --test gates.test.mjs
+      - name: Build image
+        run: docker build -t freight:$GITHUB_SHA .
+      - name: Check packaged site
+        run: |
+          docker run -d --name freight -p 127.0.0.1:8080:8080 freight:$GITHUB_SHA
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ > /tmp/served.html
+          cmp index.html /tmp/served.html
+          curl -fsSI http://127.0.0.1:8080/app.mjs | grep -iq '^Content-Type: text/javascript'
+          for file in style.css app.mjs gates.mjs; do
+            curl -fsS "http://127.0.0.1:8080/$file" | cmp "$file" -
+          done
+      - name: Export tested image
+        if: github.event_name == 'push'
+        run: docker save freight:$GITHUB_SHA | gzip > freight.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: freight-${{ github.sha }}
+          path: freight.tar.gz
+          retention-days: 1
+          if-no-files-found: error
