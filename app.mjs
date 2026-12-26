@@ -10,8 +10,11 @@ function render() {
     row.append(label, stamp);
     return row;
   }));
-  document.querySelector('#receipt').textContent = rows.at(-1).status === 'Passed'
+  const failure=rows.find(row=>row.status==='Failed');
+  document.querySelector('#receipt').textContent = failure ? 'Delivery held at '+failure.label+'. Review this step before retrying.' : rows.at(-1).status === 'Passed'
     ? 'Archive ready for collection.' : 'Delivery held. No archive produced.';
 }
 scenario.addEventListener('change', render);
 render();
+
+
